@@ -10,7 +10,23 @@ One window for creating bootable USB drives on **Windows, Linux and macOS**, wri
 > **Status: early prototype.** The code compiles and the non-hardware parts were tested, but it has **not** been tried on real
 > drives yet. Test on an empty USB stick first. Writing a drive erases it.
 
-## Requirements
+## Download and install
+
+Get the latest file for your system from the **Releases** page (no Java needed, it is bundled):
+
+| System | File | How to run |
+|---|---|---|
+| Windows | `PhoenixUSB-x.y.z.exe` | double-click, install, open from the Start menu |
+| Windows (no install) | `PhoenixUSB-x.y.z-windows-portable.zip` | extract, run `PhoenixUSB.exe` |
+| Debian / Ubuntu / Mint | `phoenix-usb_x.y.z-1_amd64.deb` | `sudo apt install ./phoenix-usb_*.deb` |
+| Fedora / openSUSE | `phoenix-usb-x.y.z-1.x86_64.rpm` | `sudo dnf install ./phoenix-usb-*.rpm` |
+| Any Linux (Arch, ...) | `PhoenixUSB-x.y.z-linux-portable.tar.gz` | extract, run `PhoenixUSB/bin/PhoenixUSB` |
+| macOS | `PhoenixUSB-x.y.z.dmg` | open, drag to Applications (first launch: right-click, Open) |
+
+The installers are built automatically by GitHub Actions (`.github/workflows/release.yml`) when a tag such as `v0.1.0`
+is pushed. Versions below 1.0 are marked as pre-releases. You still need Ventoy (and Rufus on Windows), see below.
+
+## Requirements (when building from source)
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
@@ -63,6 +79,8 @@ src/main/java/com/phoenixusb/
   VentoyTheme.java    background image + ventoy.json
   ToolLocator.java    finds Ventoy / Rufus
   Exec.java, Json.java, I18n.java, Os.java, Drive.java, Progress.java
+packaging/build-installer.sh   builds the installers with jpackage (run on the target OS)
+.github/workflows/             build.yml (every push) and release.yml (installers on tags)
 ```
 
 ## License
