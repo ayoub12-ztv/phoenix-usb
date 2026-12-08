@@ -1,0 +1,33 @@
+# Maintainer: ayoub12-ztv
+# Installs the prebuilt Phoenix USB release (portable build with bundled Java) on Arch-based systems.
+# Usage:  makepkg -si
+pkgname=phoenix-usb
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Multi-boot (Ventoy) and single-ISO USB creator'
+arch=('x86_64')
+url='https://github.com/ayoub12-ztv/phoenix-usb'
+license=('custom')
+depends=('polkit' 'udisks2' 'gtk3')
+optdepends=('ventoy-bin: Ventoy for multi-ISO drives (AUR)'
+            'exfatprogs: read and write the Ventoy partition')
+options=('!strip')
+source=("https://github.com/ayoub12-ztv/phoenix-usb/releases/download/v${pkgver}/PhoenixUSB-${pkgver}-linux-portable.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -d "$pkgdir/opt/phoenix-usb" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+  cp -a "$srcdir/PhoenixUSB/." "$pkgdir/opt/phoenix-usb/"
+  ln -s /opt/phoenix-usb/bin/PhoenixUSB "$pkgdir/usr/bin/phoenix-usb"
+
+  cat > "$pkgdir/usr/share/applications/phoenix-usb.desktop" <<EOF
+[Desktop Entry]
+Name=Phoenix USB
+Comment=Multi-boot and single-ISO USB creator
+Exec=/opt/phoenix-usb/bin/PhoenixUSB
+Icon=/opt/phoenix-usb/lib/PhoenixUSB.png
+Terminal=false
+Type=Application
+Categories=Utility;System;
+EOF
+}

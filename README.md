@@ -10,21 +10,88 @@ One window for creating bootable USB drives on **Windows, Linux and macOS**, wri
 > **Status: early prototype.** The code compiles and the non-hardware parts were tested, but it has **not** been tried on real
 > drives yet. Test on an empty USB stick first. Writing a drive erases it.
 
-## Download and install
+## Download
 
-Get the latest file for your system from the **Releases** page (no Java needed, it is bundled):
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge)](https://github.com/ayoub12-ztv/phoenix-usb/releases)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux-1F2937?style=for-the-badge)](https://github.com/ayoub12-ztv/phoenix-usb/releases)
+[![Download for macOS](https://img.shields.io/badge/Download-macOS-6B7280?style=for-the-badge)](https://github.com/ayoub12-ztv/phoenix-usb/releases)
 
-| System | File | How to run |
-|---|---|---|
-| Windows | `PhoenixUSB-x.y.z.exe` | double-click, install, open from the Start menu |
-| Windows (no install) | `PhoenixUSB-x.y.z-windows-portable.zip` | extract, run `PhoenixUSB.exe` |
-| Debian / Ubuntu / Mint | `phoenix-usb_x.y.z-1_amd64.deb` | `sudo apt install ./phoenix-usb_*.deb` |
-| Fedora / openSUSE | `phoenix-usb-x.y.z-1.x86_64.rpm` | `sudo dnf install ./phoenix-usb-*.rpm` |
-| Any Linux (Arch, ...) | `PhoenixUSB-x.y.z-linux-portable.tar.gz` | extract, run `PhoenixUSB/bin/PhoenixUSB` |
-| macOS | `PhoenixUSB-x.y.z.dmg` | open, drag to Applications (first launch: right-click, Open) |
+Click a button, open the newest release, scroll to **Assets** and click the file for your system. Java is bundled, you do
+not need to install it. Versions below 1.0 are marked *pre-release*.
 
-The installers are built automatically by GitHub Actions (`.github/workflows/release.yml`) when a tag such as `v0.1.0`
-is pushed. Versions below 1.0 are marked as pre-releases. You still need Ventoy (and Rufus on Windows), see below.
+| System | File in Assets |
+|---|---|
+| Windows | `PhoenixUSB-x.y.z.exe` (installer) or `PhoenixUSB-x.y.z-windows-portable.zip` |
+| Debian, Ubuntu, Mint, Pop!_OS | `phoenix-usb_x.y.z-1_amd64.deb` |
+| Fedora, RHEL, openSUSE | `phoenix-usb-x.y.z-1.x86_64.rpm` |
+| Arch, Manjaro, EndeavourOS, any other Linux | `PhoenixUSB-x.y.z-linux-portable.tar.gz` |
+| macOS (Apple Silicon) | `PhoenixUSB-x.y.z.dmg` |
+
+## Install
+
+### Windows
+
+1. Download `PhoenixUSB-x.y.z.exe` and double-click it.
+2. If *"Windows protected your PC"* appears (the app is not code-signed yet): **More info**, then **Run anyway**.
+3. Finish the installer and open **Phoenix USB** from the Start menu.
+4. Add Ventoy and Rufus once, see [Ventoy and Rufus](#ventoy-and-rufus-needed-once).
+
+No installer wanted? Extract the `-windows-portable.zip` and run `PhoenixUSB.exe`.
+
+### Linux
+
+**Debian, Ubuntu, Linux Mint, Pop!_OS** (`.deb`)
+
+```bash
+sudo apt install ./phoenix-usb_*.deb
+```
+
+**Fedora, RHEL** (`.rpm`)
+
+```bash
+sudo dnf install ./phoenix-usb-*.rpm
+```
+
+**openSUSE** (`.rpm`)
+
+```bash
+sudo zypper install ./phoenix-usb-*.rpm
+```
+
+**Arch, Manjaro, EndeavourOS** (builds a package from the release, so it appears in your app menu)
+
+```bash
+sudo pacman -S --needed base-devel polkit udisks2
+mkdir phoenix-usb-pkg && cd phoenix-usb-pkg
+curl -LO https://raw.githubusercontent.com/ayoub12-ztv/phoenix-usb/main/packaging/arch/PKGBUILD
+makepkg -si
+```
+
+**Any other distribution** (Gentoo, Void, NixOS, ...): download the `-linux-portable.tar.gz`, then
+
+```bash
+tar -xzf PhoenixUSB-*-linux-portable.tar.gz
+./PhoenixUSB/bin/PhoenixUSB
+```
+
+Linux needs `polkit` and `udisks2` (already installed on most desktops) so the app can ask for permission and mount the
+drive, and exFAT support (kernel 5.7+ or `exfatprogs`).
+
+### macOS
+
+1. Download the `.dmg`, open it and drag **PhoenixUSB** to Applications.
+2. First launch: right-click the app, choose **Open**, then **Open** again (the app is not notarized yet).
+3. Ventoy cannot be installed from macOS, see the note below.
+
+### Ventoy and Rufus (needed once)
+
+Phoenix USB does **not** bundle Ventoy or Rufus (they are separate GPL programs). Download them from their official pages:
+[Ventoy](https://github.com/ventoy/Ventoy/releases) (the Windows or Linux archive, extract it) and, on Windows,
+[Rufus](https://rufus.ie) (`rufus.exe`). Put them in a folder named `.phoenixusb` inside your home folder
+(`C:\Users\you\.phoenixusb` on Windows, `~/.phoenixusb` on Linux/macOS) and the app finds them automatically. You can also
+point to them in the app under **Tools**. On Arch, the AUR package `ventoy-bin` (installs to `/opt/ventoy`) is found too.
+
+The installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever a tag such as `v0.1.0` is pushed.
 
 ## Requirements (when building from source)
 
@@ -35,12 +102,8 @@ is pushed. Versions below 1.0 are marked as pre-releases. You still need Ventoy 
 | Single ISO | `rufus.exe` | `dd` (built in) | `dd` (built in) |
 | Admin rights | UAC prompt | `polkit` (`pkexec`), `udisks2` | password prompt |
 
-Phoenix USB does **not** bundle Ventoy or Rufus. Download them from their official pages
-([Ventoy releases](https://github.com/ventoy/Ventoy/releases), [Rufus](https://rufus.ie)), extract Ventoy, and either put
-the folders next to `PhoenixUSB.jar` (or in a `tools/` folder) or set their paths in the **Tools** section.
-On Arch Linux the AUR package `ventoy-bin` installs to `/opt/ventoy`, which is found automatically.
-
-Linux also needs `exfat` support to read the Ventoy partition (kernel 5.7+ or `exfatprogs`).
+Get Ventoy and Rufus as described in [Ventoy and Rufus](#ventoy-and-rufus-needed-once). When running the jar directly you can
+also put their folders next to `PhoenixUSB.jar` or in a `tools/` folder.
 
 **macOS:** Ventoy has no installer for macOS. Install Ventoy from Windows/Linux first, then tick
 *"Ventoy is already installed"* to copy ISOs from the Mac.
